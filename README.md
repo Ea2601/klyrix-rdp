@@ -2,7 +2,7 @@
 
 Birden çok Windows bilgisayarını ve web sayfasını tek ekranda yan yana gösteren Windows uygulaması.
 
-**[Son sürümü indir](https://github.com/Ea2601/klyrix-rdp/releases/latest/download/YanYanaRDP.exe)**
+**[Son sürümü indir](https://raw.githubusercontent.com/Ea2601/klyrix-rdp/main/surumler/YanYanaRDP-0.21.exe)**
 
 Bu depoda yalnızca yayınlanan sürümler durur. Kurulu uygulama yeni sürümü buradan kendisi alır.
 İndirilen her sürümün imzası uygulamanın içinde denetlenir; imzası tutmayan dosya kurulmaz.
