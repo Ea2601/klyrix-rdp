@@ -1,5 +1,5 @@
-Yan Yana RDP içinde dağıtılan üçüncü taraf bileşenler
-=====================================================
+Klyrix/rdp içinde dağıtılan üçüncü taraf bileşenler
+==================================================
 
 1) uBlock Origin Lite 2026.1228.1533
    Copyright (C) Raymond Hill ve katkıda bulunanlar
