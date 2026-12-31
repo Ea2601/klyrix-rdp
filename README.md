@@ -4,7 +4,7 @@
 
 Birden çok Windows bilgisayarını ve web sayfasını tek ekranda yan yana gösteren Windows uygulaması.
 
-**[Son sürümü indir](https://raw.githubusercontent.com/Ea2601/klyrix-rdp/main/surumler/Klyrix-rdp-0.23.exe)**
+**[Son sürümü indir](https://raw.githubusercontent.com/Ea2601/klyrix-rdp/main/surumler/Klyrix-rdp-0.24.exe)**
 
 Bu depoda yalnızca yayınlanan sürümler durur. Kurulu uygulama yeni sürümü buradan kendisi alır.
 İndirilen her sürümün imzası uygulamanın içinde denetlenir; imzası tutmayan dosya kurulmaz.
