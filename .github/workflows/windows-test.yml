@@ -1,47 +1,34 @@
-# İki ayrı bilgisayar: Windows (güvenlik duvarı açık) paylaşır, WSL'deki Linux sıradan bir tarayıcıyla bağlanır.
 name: windows-test
 on: { push: { branches: [windows-test] } }
 permissions: { contents: write }
 jobs:
   deneme:
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - shell: bash
         env: { T: '${{ github.token }}' }
         run: |
           git clone -q --depth 1 -b windows-test https://x-access-token:$T@github.com/$GITHUB_REPOSITORY.git is
-          mv is/* is/.git is/.github . ; git clone -q --depth 1 -b main https://github.com/$GITHUB_REPOSITORY.git ana; mkdir -p eski sonuc; cp ana/surumler/Klyrix-rdp-0.33.exe eski/YanYanaRDP.exe; ls
+          mv is/* is/.git is/.github . ; ls
       - shell: pwsh
-        env: { WSL_UTF8: '1' }
+        continue-on-error: true
         run: |
-          wsl --version 2>&1 | Select-Object -First 3 | Tee-Object sonuc/wsl.txt
-          wsl --install -d Ubuntu-24.04 --no-launch --web-download 2>&1 | Select-Object -Last 3 | Tee-Object -Append sonuc/wsl.txt
-          wsl -d Ubuntu-24.04 -u root -- bash -lc "uname -r; ip -4 -br a; ip route; cat /etc/resolv.conf" 2>&1 | Tee-Object -Append sonuc/wsl.txt
-          wsl -d Ubuntu-24.04 -u root -- bash -lc "curl -fsSL https://deb.nodesource.com/setup_22.x | bash - >/dev/null 2>&1; apt-get install -y -qq nodejs iptables tcpdump >/dev/null 2>&1; mkdir -p /iki && cd /iki && npm init -y >/dev/null && npm i playwright >/dev/null 2>&1 && npx playwright install --with-deps chromium 2>&1 | tail -2; node -v" 2>&1 | Tee-Object -Append sonuc/wsl.txt
-          $w = (wsl -d Ubuntu-24.04 -u root -- wslpath -a ($PWD.Path -replace '\\','/')).Trim(); wsl -d Ubuntu-24.04 -u root -- cp "$w/iki.js" /iki/
+          git clone -q --depth 1 https://github.com/LABSN/sound-ci-helpers ses; cd ses; ./windows/setup_sound.ps1; Start-Service audiosrv -ErrorAction SilentlyContinue; Get-CimInstance Win32_SoundDevice | Format-Table Name,Status
       - shell: pwsh
-        env: { WSL_UTF8: '1' }
         run: |
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
-          Set-NetFirewallProfile -All -Enabled True -DefaultInboundAction Block -DefaultOutboundAction Allow
-          $o = @("duvar: " + ((Get-NetFirewallProfile | ForEach-Object { "$($_.Name) $($_.Enabled) $($_.DefaultInboundAction)" }) -join ', '))
-          $o += Get-NetConnectionProfile | ForEach-Object { "ag: $($_.InterfaceAlias) $($_.NetworkCategory)" }
-          $o += Get-NetFirewallRule -Enabled True -Direction Inbound | Where-Object { $_.DisplayName -match 'mDNS|WebView|Edge' } | ForEach-Object { "kural: $($_.DisplayName) [$($_.Profile)] $($_.Action) $(($_ | Get-NetFirewallApplicationFilter).Program)" }
-          $o | Tee-Object sonuc/ortam.txt
-          # Ev modemi gibi: dışarıdan dönen paket kabul edilmez, geriye yalnız aynı ağ kalır
-          wsl -d Ubuntu-24.04 -u root -- bash -lc "iptables -A INPUT -i lo -j ACCEPT; iptables -A INPUT -p udp --sport 53 -j ACCEPT; iptables -A INPUT -p udp --sport 3478 -j ACCEPT; iptables -A INPUT -p udp -s 172.16.0.0/12 -j ACCEPT; iptables -A INPUT -p udp -j DROP; iptables -L INPUT -n | head -9" 2>&1 | Tee-Object -Append sonuc/wsl.txt
-          foreach ($ad in @('eski','yeni')) {
+          New-Item -ItemType Directory -Force sonuc | Out-Null
+          $rt = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv
+          if (-not $rt) { Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile wv2.exe; Start-Process ./wv2.exe '/silent /install' -Wait; $rt = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv }
+          "WebView2 $rt, $((Get-CimInstance Win32_OperatingSystem).Caption) $([Environment]::OSVersion.Version)" | Tee-Object sonuc/ortam.txt
+          foreach ($ad in @('yeni','acik')) {
             $d = "$env:APPDATA\YanYanaRDP"; Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $d | Out-Null; Copy-Item ayarlar.xml $d
-            New-Item -ItemType Directory -Force "calis-$ad" | Out-Null; Copy-Item deneme.exe "calis-$ad/"; Remove-Item link.txt -ErrorAction SilentlyContinue
-            # çok noktaya yayın kapalı, gizli ad çözülemez; yalnız komşu listesi kalır
-            if ($ad -eq 'eski') { wsl -d Ubuntu-24.04 -u root -- bash -lc "iptables -A OUTPUT -d 224.0.0.0/4 -j DROP; iptables -I INPUT -d 224.0.0.0/4 -j DROP; iptables -I INPUT -p udp --dport 5353 -j DROP" }
-            $w = (wsl -d Ubuntu-24.04 -u root -- wslpath -a ($PWD.Path -replace '\\','/')).Trim()
-            $s = Start-Process wsl -ArgumentList "-d Ubuntu-24.04 -u root --cd /iki -- node /iki/iki.js $w/link.txt $w/sonuc/iki-$ad.txt" -PassThru -WindowStyle Hidden
-            $env:DENEME_DIR = "$PWD\sonuc"; $env:DENEME_AD = $ad; $env:DENEME_LINK = "$PWD\link.txt"; $env:DENEME_TAM = '9'; $env:DENEME_EXE = $(if ($ad -eq 'eski') { "$PWD\eski\YanYanaRDP.exe" } else { "$PWD\yeni\YanYanaRDP.exe" })
+            New-Item -ItemType Directory -Force "calis-$ad" | Out-Null; Copy-Item deneme.exe "calis-$ad/"
+            $env:DENEME_DIR = "$PWD\sonuc"; $env:DENEME_AD = $ad; $env:DENEME_EXE = "$PWD\yeni\YanYanaRDP.exe"; $env:DENEME_TAM = $(if ($ad -eq 'yeni') { '5' } else { '3' }); New-Item -ItemType Directory -Force hedef | Out-Null; Copy-Item deneme.exe hedef/hedef.exe; $hd = Start-Process "$PWD\hedef\hedef.exe" '--hedef' -PassThru; Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`r`n127.0.0.1 haber-deneme.com`r`n127.0.0.1 0water.tattoo`r`n127.0.0.1 10xmac.com`r`n"
             $p = Start-Process "$PWD\calis-$ad\deneme.exe" -WorkingDirectory "$PWD\calis-$ad" -PassThru
-            if (-not $p.WaitForExit(200000)) { "sure doldu" | Add-Content "sonuc/$ad.txt"; $p.Kill() }
-            $null = $s.WaitForExit(20000); Get-Process deneme,msedge,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
+            if (-not $p.WaitForExit(540000)) { "sure doldu" | Add-Content "sonuc/$ad.txt"; $p.Kill() }
+            Get-Process hedef,deneme,msedge,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
           }
           Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error','Application Hang','.NET Runtime'} -MaxEvents 8 -ErrorAction SilentlyContinue | Format-List TimeCreated,ProviderName,Message | Out-String | Set-Content sonuc/olaylar.txt
       - if: always()
