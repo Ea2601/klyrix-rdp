@@ -4,7 +4,7 @@ static class P{
  [DllImport("user32.dll")] static extern IntPtr SendMessageTimeout(IntPtr h,uint m,IntPtr w,IntPtr l,uint f,uint t,out IntPtr r);
  [DllImport("user32.dll")] static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")] static extern void mouse_event(uint f,int x,int y,int d,IntPtr e);
  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();[DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h,System.Text.StringBuilder s,int n);
- [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out int pid);[DllImport("user32.dll")] static extern void keybd_event(byte k,byte s,uint f,IntPtr e);
+ [DllImport("user32.dll",CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h,System.Text.StringBuilder s,int n);[DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h,out int pid);[DllImport("user32.dll")] static extern void keybd_event(byte k,byte s,uint f,IntPtr e);
  const BindingFlags A=BindingFlags.Instance|BindingFlags.Static|BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.FlattenHierarchy;
  static string dir,tag;static Thread ui;static Form main;static IntPtr mh;static readonly object k=new object();static Stopwatch sw=Stopwatch.StartNew();
  static void L(string s){lock(k){File.AppendAllText(Path.Combine(dir,tag+".txt"),sw.Elapsed.TotalSeconds.ToString("000.0 ")+s+"\r\n");}}
@@ -17,7 +17,7 @@ static class P{
  static Point Mid(Control c){var p=Point.Empty;In(()=>p=c.PointToScreen(new Point(c.Width/2,c.Height/2)));return p;}
  static Point Tool(string kind){var p=Point.Empty;In(()=>{var b=(Control)G(main,"bar");foreach(var i in (IEnumerable)G(b,"items"))if((string)G(i,"Kind")==kind){var r=(Rectangle)G(i,"R");p=b.PointToScreen(new Point(r.X+r.Width/2,r.Y+r.Height/2));}});return p;}
  static Form F(string type){Form f=null;In(()=>f=Application.OpenForms.Cast<Form>().LastOrDefault(x=>x.GetType().Name==type));return f;}
- static string Fore(){var h=GetForegroundWindow();var s=new System.Text.StringBuilder(200);GetWindowText(h,s,200);int pid;GetWindowThreadProcessId(h,out pid);string n="?";try{n=Process.GetProcessById(pid).ProcessName;}catch{}return n+" \""+s+"\"";}
+ static string Fore(){var h=GetForegroundWindow();var s=new System.Text.StringBuilder(200);GetWindowText(h,s,200);int pid;GetWindowThreadProcessId(h,out pid);string n="?";try{n=Process.GetProcessById(pid).ProcessName;}catch{}var c=new System.Text.StringBuilder(200);GetClassName(h,c,200);string f="";if(pid==Process.GetCurrentProcess().Id){var q=Control.FromHandle(h);f=" ana/"+(q==null?"?":q.GetType().Name);}return n+f+" \""+s+"\" "+c.ToString().Split('.')[0];}
  #pragma warning disable 618
  static void Stack(){try{ui.Suspend();var t=new StackTrace(ui,false);ui.Resume();L("arayuz yigini:\r\n"+t);}catch(Exception e){L("yigin alinamadi "+e.Message);}}
  static object Host(){var s=G(main,"share");return s==null?null:G(s,"Host");}
@@ -26,7 +26,7 @@ static class P{
   Shot(n+"-pencere");Click(Mid((Control)G(f,"agree")));Thread.Sleep(500);L("onay: "+G(G(f,"agree"),"Checked"));Click(Mid((Control)G(f,"go")));
   for(int i=0;i<secs;i++){Thread.Sleep(1000);if(!Alive()){L("*** DONDU, "+(i+1)+". saniye");Shot(n+"-dondu");Stack();Thread.Sleep(8000);L("8 sn sonra: "+(Alive()?"acildi":"hala donuk"));if(!Alive()){Stack();return false;}}
    var h=Host();string st=G(h,"State").ToString();if(i<8||i%5==0||st=="Live")L(st+" | on: "+Fore()+" | baslik: "+main.Text+" | not: "+G(h,"Note"));
-   if(i==1||i==4||i==10)Shot(n+"-"+(i+1)+"sn");if(st=="Live"){L("LINK "+G(h,"Link"));Thread.Sleep(1500);L("  sonra on: "+Fore());return true;}if(st=="Off"){Shot(n+"-basarisiz");return false;}}
+   if(i==1||i==4||i==10)Shot(n+"-"+(i+1)+"sn");if(st=="Live"){L("LINK "+G(h,"Link"));for(int q=0;q<7;q++){Thread.Sleep(500);L("  sonra on: "+Fore());}return true;}if(st=="Off"){Shot(n+"-basarisiz");return false;}}
   L("sure doldu");Shot(n+"-sure");return false;}
  static void Web(string js){try{string list=new System.Net.WebClient{Encoding=System.Text.Encoding.UTF8}.DownloadString("http://127.0.0.1:9333/json");var m=System.Text.RegularExpressions.Regex.Matches(list,"\"type\": \"page\",[^}]*?\"url\": \"([^\"]*)\",[^}]*?\"webSocketDebuggerUrl\": \"([^\"]*)\"");string u=null;foreach(System.Text.RegularExpressions.Match x in m)if(x.Groups[1].Value.Contains("izle."))u=x.Groups[2].Value;if(u==null){L("izleyici sayfasi bulunamadi: "+list.Substring(0,Math.Min(600,list.Length)));return;}
   using(var w=new System.Net.WebSockets.ClientWebSocket()){w.ConnectAsync(new Uri(u),CancellationToken.None).Wait(5000);var ser=new System.Web.Script.Serialization.JavaScriptSerializer();var q=System.Text.Encoding.UTF8.GetBytes("{\"id\":1,\"method\":\"Runtime.evaluate\",\"params\":{\"userGesture\":true,\"returnByValue\":true,\"expression\":"+ser.Serialize(js)+"}}");w.SendAsync(new ArraySegment<byte>(q),System.Net.WebSockets.WebSocketMessageType.Text,true,CancellationToken.None).Wait(5000);var b=new byte[20000];var t=w.ReceiveAsync(new ArraySegment<byte>(b),CancellationToken.None);t.Wait(5000);L("izleyici: "+System.Text.Encoding.UTF8.GetString(b,0,t.Result.Count));}}catch(Exception e){L("izleyici okunamadi: "+e.GetBaseException().Message);}}
