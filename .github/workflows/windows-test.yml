@@ -1,0 +1,38 @@
+name: windows-test
+on: { push: { branches: [windows-test] } }
+permissions: { contents: write }
+jobs:
+  deneme:
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - shell: bash
+        env: { T: '${{ github.token }}' }
+        run: |
+          git clone -q --depth 1 -b windows-test https://x-access-token:$T@github.com/$GITHUB_REPOSITORY.git is
+          mv is/* is/.git is/.github . ; ls
+      - shell: pwsh
+        continue-on-error: true
+        run: |
+          git clone -q --depth 1 https://github.com/LABSN/sound-ci-helpers ses; cd ses; ./windows/setup_sound.ps1; Start-Service audiosrv -ErrorAction SilentlyContinue; Get-CimInstance Win32_SoundDevice | Format-Table Name,Status
+      - shell: pwsh
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
+          New-Item -ItemType Directory -Force sonuc | Out-Null
+          $rt = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv
+          if (-not $rt) { Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile wv2.exe; Start-Process ./wv2.exe '/silent /install' -Wait; $rt = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv }
+          "WebView2 $rt, $((Get-CimInstance Win32_OperatingSystem).Caption) $([Environment]::OSVersion.Version)" | Tee-Object sonuc/ortam.txt
+          foreach ($ad in @('yeni','acik')) {
+            $d = "$env:APPDATA\YanYanaRDP"; Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $d | Out-Null; Copy-Item ayarlar.xml $d
+            New-Item -ItemType Directory -Force "calis-$ad" | Out-Null; Copy-Item deneme.exe "calis-$ad/"
+            $env:DENEME_DIR = "$PWD\sonuc"; $env:DENEME_AD = $ad; $env:DENEME_EXE = "$PWD\yeni\YanYanaRDP.exe"; $env:DENEME_TAM = $(if ($ad -eq 'yeni') { '8' } else { '5' }); New-Item -ItemType Directory -Force hedef | Out-Null; Copy-Item deneme.exe hedef/hedef.exe; $hd = Start-Process "$PWD\hedef\hedef.exe" '--hedef' -PassThru; Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`r`n127.0.0.1 haber-deneme.com`r`n127.0.0.1 0water.tattoo`r`n127.0.0.1 10xmac.com`r`n"
+            $p = Start-Process "$PWD\calis-$ad\deneme.exe" -WorkingDirectory "$PWD\calis-$ad" -PassThru
+            if (-not $p.WaitForExit(540000)) { "sure doldu" | Add-Content "sonuc/$ad.txt"; $p.Kill() }
+            Get-Process hedef,deneme,msedge,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
+          }
+          Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error','Application Hang','.NET Runtime'} -MaxEvents 8 -ErrorAction SilentlyContinue | Format-List TimeCreated,ProviderName,Message | Out-String | Set-Content sonuc/olaylar.txt
+      - if: always()
+        shell: bash
+        run: |
+          git config user.name test; git config user.email test@users.noreply.github.com
+          git checkout -q --orphan windows-test-sonuc; git rm -rqf --cached .; git add -f sonuc; git commit -qm "sonuc $GITHUB_RUN_NUMBER"; git push -qf origin windows-test-sonuc
