@@ -35,15 +35,27 @@ jobs:
           $c = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=DENEME Mentoforce, O=DENEME Mentoforce, C=AE' -CertStoreLocation Cert:\LocalMachine\My
           Export-Certificate -Cert $c -FilePath c.cer | Out-Null; Import-Certificate -FilePath c.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
           $o += "imza: " + (Set-AuthenticodeSignature -FilePath C:\indirilen\imzali.exe -Certificate $c -HashAlgorithm SHA256).Status
-          foreach ($f in 'Klyrix-rdp-0.36.exe', 'imzali.exe') { Set-Content "C:\indirilen\$f" -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nReferrerUrl=https://klyrix-rdp.com/`r`nHostUrl=https://klyrix-rdp.com/indir/$f" }
-          foreach ($f in 'Klyrix-rdp-0.36.exe', 'imzali.exe') {
-            $ad = $f -replace '\.exe$', ''
-            Start-Process explorer.exe "C:\indirilen\$f"; Start-Sleep 12; Foto "$ad-1"
-            $o += "$ad surecler: " + ((Get-Process | Where-Object { $_.Name -match 'smartscreen|Klyrix|imzali|YanYana|consent' } | ForEach-Object { $_.Name }) -join ',')
-            [System.Windows.Forms.SendKeys]::SendWait('{TAB}'); Start-Sleep 1; Foto "$ad-2"; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 2; Foto "$ad-3"
-            Get-Process | Where-Object { $_.Name -match 'smartscreen|Klyrix|imzali|YanYana' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
-          }
-          Get-MpThreatDetection -ErrorAction SilentlyContinue | ForEach-Object { $o += "TESPIT $($_.ThreatID) $($_.Resources)" }
+          $sdk = (Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\*\x64\makeappx.exe' | Sort-Object FullName | Select-Object -Last 1).DirectoryName
+          New-Item -ItemType Directory -Force paket | Out-Null; Copy-Item yeni\YanYanaRDP.exe paket\; Copy-Item logo.png paket\
+          @"
+          <?xml version="1.0" encoding="utf-8"?>
+          <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap rescap">
+            <Identity Name="Mentoforce.KlyrixRdpDeneme" Publisher="CN=DENEME Mentoforce, O=DENEME Mentoforce, C=AE" Version="0.36.0.0" ProcessorArchitecture="x64" />
+            <Properties><DisplayName>Klyrix/rdp</DisplayName><PublisherDisplayName>DENEME Mentoforce</PublisherDisplayName><Logo>logo.png</Logo></Properties>
+            <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" /></Dependencies>
+            <Resources><Resource Language="tr" /><Resource Language="en" /></Resources>
+            <Applications><Application Id="App" Executable="YanYanaRDP.exe" EntryPoint="Windows.FullTrustApplication"><uap:VisualElements DisplayName="Klyrix/rdp" Description="Klyrix/rdp" BackgroundColor="transparent" Square150x150Logo="logo.png" Square44x44Logo="logo.png" /></Application></Applications>
+            <Capabilities><Capability Name="internetClient" /><rescap:Capability Name="runFullTrust" /></Capabilities>
+          </Package>
+          "@.Trim() | Set-Content paket\AppxManifest.xml -Encoding utf8
+          & "$sdk\makeappx.exe" pack /d paket /p C:\indirilen\Klyrix-rdp.msix /o 2>&1 | Select-Object -Last 3 | ForEach-Object { $o += "paket: $_" }
+          & "$sdk\signtool.exe" sign /fd SHA256 /sm /sha1 $c.Thumbprint C:\indirilen\Klyrix-rdp.msix 2>&1 | Select-Object -Last 3 | ForEach-Object { $o += "imza: $_" }
+          $o += "App Installer: " + (Get-AppxPackage Microsoft.DesktopAppInstaller).Version + " / .msix: " + (cmd /c "assoc .msix" 2>&1)
+          Set-Content C:\indirilen\Klyrix-rdp.msix -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nReferrerUrl=https://klyrix-rdp.com/`r`nHostUrl=https://klyrix-rdp.com/indir/Klyrix-rdp.msix"
+          Start-Process explorer.exe 'C:\indirilen\Klyrix-rdp.msix'; foreach ($n in 1..4) { Start-Sleep 9; Foto "msix-$n" }
+          $o += "surecler: " + ((Get-Process | Where-Object { $_.Name -match 'smartscreen|AppInstaller|Klyrix|OpenWith' } | ForEach-Object { $_.Name }) -join ',')
+          foreach ($n in 5..6) { [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 12; Foto "msix-$n" }
+          $o += "kuruldu: " + (Get-AppxPackage Mentoforce.KlyrixRdpDeneme).PackageFullName
           $o | Set-Content sonuc/uyari.txt -Encoding utf8
       - if: always()
         shell: bash
