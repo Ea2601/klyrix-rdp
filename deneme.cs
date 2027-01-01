@@ -46,15 +46,15 @@ static class P{
   Func<string> d=()=>"lctrl "+G(ky,"lctrl")+" shift "+G(ky,"shift")+" swallow "+G(ky,"swallowUp")+" Active "+G(ky,"Active")+" Held "+G(ky,"Held")+" hook "+G(ky,"hook");
   L("kisayol denemesi: "+d()+" on: "+Fore());keybd_event(0x11,0x1D,0,IntPtr.Zero);Thread.Sleep(80);L("  ctrl: "+d());keybd_event(0x10,0x2A,0,IntPtr.Zero);Thread.Sleep(80);L("  shift: "+d());keybd_event(0x32,3,0,IntPtr.Zero);Thread.Sleep(300);L("  2: "+d()+" tam "+G(main,"Full")+" maxId "+G(main,"maxId")+" modal "+G(main,"modal"));keybd_event(0x32,3,2,IntPtr.Zero);keybd_event(0x10,0x2A,2,IntPtr.Zero);keybd_event(0x11,0x1D,2,IntPtr.Zero);Thread.Sleep(500);if((bool)G(main,"Full")){In(()=>main.GetType().GetMethod("ToggleFullScreen",A).Invoke(main,null));Thread.Sleep(1000);}}
  static void Ikinci(){
-  Click(Tool("cast"));Thread.Sleep(1300);var f=F("ShareForm");var sc=(Control)G(f,"screens");Func<int,Point> cip=i=>{var p=Point.Empty;In(()=>{var l=((IEnumerable)G(sc,"chips")).Cast<object>().ToList();var q=(Rectangle)G(l[i],"R");p=sc.PointToScreen(new Point(q.X+q.Width/2,q.Y+q.Height/2));});return p;};
+  Click(Tool("cast"));Thread.Sleep(1300);var f=F("ShareForm");var sc=(Control)G(f,"screens");Func<int,Point> cip=i=>{var p=Point.Empty;In(()=>{var l=((IEnumerable)G(G(sc,"chips"),"chips")).Cast<object>().ToList();var q=(Rectangle)G(l[i],"R");p=sc.PointToScreen(new Point(q.X+q.Width/2,q.Y+q.Height/2));});return p;};
   Click(cip(1));Thread.Sleep(400);Shot("secim");Click(Mid((Control)G(f,"agree")));Thread.Sleep(400);Click(Mid((Control)G(f,"go")));
   for(int i=0;i<60;i++){Thread.Sleep(500);if(!Alive()){L("*** DONDU");Stack();return;}if(G(Host(),"State").ToString()!="Starting")break;}var h=Host();L("yayin: "+G(h,"State")+" "+G(h,"Note")+" "+G(h,"Link"));if(G(h,"State").ToString()!="Live"){Shot("baslamadi");return;}
   string edge=@"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe";Process.Start(new ProcessStartInfo(edge,"--remote-debugging-port=9333 --remote-allow-origins=* --no-first-run --no-default-browser-check --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --user-data-dir=\""+Path.Combine(Path.GetTempPath(),"izleyici")+"\" --window-size=700,500 --window-position=1200,560 "+G(h,"Link")){UseShellExecute=false});
   Thread.Sleep(7000);Web("document.getElementById('git').click()");Thread.Sleep(5000);Web(File.ReadAllText(Path.Combine(dir,"..","izleyici.js")));
   Rectangle cer=Rectangle.Empty;In(()=>{var a=new object[]{Rectangle.Empty};main.GetType().GetMethod("Frame",A).Invoke(main,a);cer=(Rectangle)a[0];});L("cerceve "+cer+" pencere "+main.Bounds);
   Durum("1 yalniz kirmizi",500,2500);Shot("s1");
-  Click(cip(2));Durum("2 yayin surerken yesil eklendi",1500,2500);Shot("s2");
-  In(()=>f.Close());Thread.Sleep(500);In(()=>main.Activate());Thread.Sleep(500);
+  if(!Panel().Visible)Click(Hap());Thread.Sleep(700);Cip(2);Durum("2 yayin surerken yesil eklendi",1500,2500);Shot("s2");
+  Click(Hap());Thread.Sleep(500);In(()=>main.Activate());Thread.Sleep(500);
   Point orta=Point.Empty;In(()=>orta=main.PointToScreen(new Point(200,300)));Click(orta);Thread.Sleep(500);
   L("on: "+Fore());Web("__sifir()");Tus(0x11,0x12,0x70);Thread.Sleep(400);if(!(bool)G(main,"Full")){var ky=G(main,"keys");L("kisayol calismadi: Active "+G(ky,"Active")+" hook "+G(ky,"hook")+" Count "+G(ky,"Count"));In(()=>main.GetType().GetMethod("Solo",A).Invoke(main,new object[]{1}));}Thread.Sleep(800);Web("__bak()");Durum("3 kirmizi tam ekran",2500,2500);Shot("s3");
   Web("__sifir()");Tus(0x11,0x12,0x72);Thread.Sleep(400);if(((string)G(main,"maxId")??"")[0]!=(char)99){L("kisayol 3 calismadi");In(()=>main.GetType().GetMethod("Solo",A).Invoke(main,new object[]{3}));}Thread.Sleep(1100);Web("__bak()");Durum("4 secilmeyen mavi tam ekran",500,2000);Shot("s4");
@@ -90,12 +90,12 @@ static class P{
   Cip(1);Thread.Sleep(2000);Web("__sifir()");Thread.Sleep(1500);Hal("6 yalniz kirmizi");Web("__bak()");Shot("a6");Cip(0);Thread.Sleep(1500);
   Point orta=Point.Empty;In(()=>orta=main.PointToScreen(new Point(200,300)));Click(orta);Thread.Sleep(600);Hal("7 disari tiklandi, panel kapali olmali");Shot("a7");
   Thread.Sleep(4500);Shot("a7-solgun");
-  Tus(0x11,0x12,0x0D);Thread.Sleep(2500);if(!(bool)G(main,"Full"))In(()=>main.GetType().GetMethod("ToggleFullScreen",A).Invoke(main,null));Thread.Sleep(2500);Hal("8 tam ekran "+G(main,"Full"));
+  Tus(0x11,0x12,0x0D);Thread.Sleep(2500);if(!(bool)G(main,"Full"))In(()=>main.GetType().GetMethod("ToggleFullScreen",A).Invoke(main,null));Thread.Sleep(2500);Hal("8 tam ekran "+G(main,"Full"));for(int q=0;q<6;q++){Web("document.getElementById('v').videoWidth+'x'+document.getElementById('v').videoHeight+' '+document.body.className");Thread.Sleep(1500);}Hal("8a");Kare("8a");
   Click(orta);Thread.Sleep(400);Click(Hap());Thread.Sleep(1500);Hal("8b tam ekranda panel");Shot("a8");Kare("8");Bas("Ses açık");Hal("8c tam ekranda ses");
   Click(orta);Thread.Sleep(600);Click(Hap());Thread.Sleep(600);Click(Hap());Thread.Sleep(600);Hal("8d iki tik, panel kapali olmali");
   var o=Hap();Move(o);mouse_event(2,0,0,0,IntPtr.Zero);Thread.Sleep(80);for(int i=1;i<=20;i++){SetCursorPos(o.X-i*70,o.Y-i*15);Thread.Sleep(25);}Shot("a9-surukleme");mouse_event(4,0,0,0,IntPtr.Zero);Thread.Sleep(1200);Hal("9 sola tasindi "+G(G(main,"State"),"AirAt"));Click(Hap());Thread.Sleep(1200);Shot("a9");Kare("9");
-  Tus(0x11,0x12,0x0D);Thread.Sleep(2500);Hal("10 pencereye donus");Shot("a10");
-  In(()=>main.WindowState=FormWindowState.Minimized);Thread.Sleep(1500);Hal("11 simge durumu");Shot("a11");Web("document.body.className");In(()=>main.WindowState=FormWindowState.Normal);Thread.Sleep(3500);In(()=>main.Activate());Hal("11b geri");Web("document.body.className");
+  Tus(0x11,0x12,0x0D);Thread.Sleep(2500);Thread.Sleep(5000);Hal("10 pencereye donus");Kare("10");Shot("a10");
+  In(()=>main.WindowState=FormWindowState.Minimized);Thread.Sleep(1500);Hal("11 simge durumu");Shot("a11");Web("document.body.className");In(()=>main.WindowState=FormWindowState.Normal);Thread.Sleep(5000);In(()=>main.Activate());Hal("11b geri");Web("document.body.className");
   Process np=Process.Start("notepad.exe");Thread.Sleep(2500);Hal("12 baska program onde");Shot("a12");try{np.Kill();}catch{}Thread.Sleep(500);In(()=>main.Activate());Thread.Sleep(500);
   if(!Panel().Visible){Click(Hap());Thread.Sleep(900);}Shot("a13");Bas("Yayını durdur");Thread.Sleep(2500);L("durdu "+G(h,"State")+" "+G(h,"Note")+", hap "+(Pill()==null?"yok":"DURUYOR")+", on: "+Fore());Shot("a14");Web("document.getElementById('baslik').textContent");Procs();
   Click(Tool("cast"));Thread.Sleep(1200);f=F("ShareForm");L("yeniden baslatma penceresi: "+(f!=null&&f.Visible)+", onay sifirlandi: "+!(bool)G(G(f,"agree"),"Checked"));Shot("a15");}

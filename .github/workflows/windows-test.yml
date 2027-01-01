@@ -4,7 +4,7 @@ permissions: { contents: write }
 jobs:
   deneme:
     runs-on: windows-2025
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - shell: bash
         env: { T: '${{ github.token }}' }
@@ -18,10 +18,10 @@ jobs:
           $rt = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv
           if (-not $rt) { Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile wv2.exe; Start-Process ./wv2.exe '/silent /install' -Wait; $rt = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -ErrorAction SilentlyContinue).pv }
           "WebView2 $rt, $((Get-CimInstance Win32_OperatingSystem).Caption) $([Environment]::OSVersion.Version)" | Tee-Object sonuc/ortam.txt
-          foreach ($ad in @('yeni')) {
+          foreach ($ad in @('yeni','acik')) {
             $d = "$env:APPDATA\YanYanaRDP"; Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $d | Out-Null; Copy-Item ayarlar.xml $d
             New-Item -ItemType Directory -Force "calis-$ad" | Out-Null; Copy-Item deneme.exe "calis-$ad/"
-            $env:DENEME_DIR = "$PWD\sonuc"; $env:DENEME_AD = $ad; $env:DENEME_EXE = "$PWD\$ad\YanYanaRDP.exe"; $env:DENEME_TAM = '3'
+            $env:DENEME_DIR = "$PWD\sonuc"; $env:DENEME_AD = $ad; $env:DENEME_EXE = "$PWD\yeni\YanYanaRDP.exe"; $env:DENEME_TAM = $(if ($ad -eq 'yeni') {'3'} else {'2'})
             $p = Start-Process "$PWD\calis-$ad\deneme.exe" -WorkingDirectory "$PWD\calis-$ad" -PassThru
             if (-not $p.WaitForExit(300000)) { "sure doldu" | Add-Content "sonuc/$ad.txt"; $p.Kill() }
             Get-Process deneme,msedge,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
