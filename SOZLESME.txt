@@ -1,0 +1,47 @@
+# Klyrix/rdp Kullanıcı Sözleşmesi
+Sürüm 1.0, 1 Ocak 2027
+
+Bu sözleşme, Klyrix/rdp programını kullanan kişi ("sen") ile programın yayıncısı Mentoforce Information Technology L.L.C ("Mentoforce", "biz") arasındadır. Programı kurarak sözleşmeyi kabul etmiş olursun. Kabul etmiyorsan kurma. Programı bir kurum adına kuruyorsan, kurum adına kabul etmeye yetkili olduğunu bildirirsin.
+
+## 1. Kullanım hakkı
+Programı kendi bilgisayarlarına ve çalıştığın kurumun bilgisayarlarına kurup kişisel ya da iş amacıyla kullanabilirsin. Bu sürüm için ücret alınmaz. Bu hak sana özeldir ve devredilemez. Programın ve Klyrix adının, logosunun bütün hakları Mentoforce'ta kalır.
+
+## 2. Yapamayacakların
+Programı satamaz, kiralayamaz, değiştirilmiş biçimde dağıtamaz, içindeki hak bildirimlerini kaldıramazsın. Yasanın açıkça izin verdiği durumlar dışında programı kaynak koduna çeviremezsin. Programı yasa dışı bir iş için ya da başkasının bilgisayarına, hesabına veya verisine izinsiz erişmek için kullanamazsın.
+
+## 3. Uzak bilgisayarlar
+Yalnız kendi bilgisayarlarına ya da sahibinin izin verdiği bilgisayarlara bağlanabilirsin. Bağlandığın bilgisayarların ve orada çalışan programların lisansları senin sorumluluğundadır.
+
+## 4. Uzaktan bağlantı ve canlı yayın
+Birine bağlantı kodu ya da yayın linki verirsen, o kişi ekranında o an ne varsa görür ve izin verdiysen sesini duyar. Kontrol verirsen bilgisayarını senin gibi kullanır. Kime izin verdiğin ve ekranında neyin göründüğü senin sorumluluğundadır. Kodu yalnız tanıdığın kişilere ver. Karşıdaki kişi ekranını kaydedebilir, program bunu engelleyemez. Başkasının kişisel bilgisini ya da hakları başkasına ait bir içeriği yayınlayacaksan gereken izni önce sen almalısın.
+
+## 5. Veriler
+Ayarların, kayıtlı sunucuların ve şifrelerin yalnız kendi bilgisayarında durur. Şifreler Windows hesabına bağlı olarak şifrelenir. Program bize kullanım istatistiği göndermez.
+Uzaktan bağlantı ve canlı yayın iki bilgisayar arasında doğrudan kurulur. Bu yüzden iki taraf birbirinin internet adresini (IP) görür. İki tarafı tanıştıran sunucumuzdan yalnız bağlantıyı kurmaya yarayan bilgiler geçer: oturum kimliği, internet adresleri ve yaklaşık yer. Görüntü, ses, tuşlar, pano ve dosyalar bu sunucudan geçmez. Oturum bitince sunucudaki kaydı silinir.
+Program yeni sürümü ve koruma listelerini internetten denetler; bunu yaparken internet adresin o sunuculara ulaşır. Web sayfaları Microsoft Edge WebView2 ile gösterilir. Zararlı site koruması açıksa açtığın adresler denetlenmek üzere Microsoft'a gidebilir.
+
+## 6. Başkalarına ait bileşenler
+Program, başkalarının yazdığı bileşenler içerir. Bunlar kendi lisanslarıyla gelir; liste programın Ayarlar > Hakkında bölümündedir. Windows, Uzak Masaüstü ve WebView2, Microsoft'un koşullarına bağlıdır. Programın içinde açtığın sitelerden ve eklediğin eklentilerden biz sorumlu değiliz.
+
+## 7. Güncellemeler
+Program yeni sürümleri kendisi indirir ve imzasını denetler. İmzası tutmayan dosya kurulmaz. Özellikler yeni sürümlerle değişebilir ya da kaldırılabilir. Tanıştırma sunucusunu kesintisiz açık tutma sözü vermiyoruz.
+
+## 8. Garanti verilmez
+Program olduğu gibi sunulur. Yasanın izin verdiği ölçüde, hatasız ya da kesintisiz çalışacağı veya belli bir amaca uygun olduğu konusunda garanti vermeyiz. Önemli verilerinin yedeğini almak senin sorumluluğundadır.
+
+## 9. Sorumluluğun sınırı
+Yasanın izin verdiği ölçüde Mentoforce; veri kaybından, iş ya da kazanç kaybından, güvenlik ihlalinden ve dolaylı zararlardan sorumlu değildir. Bu madde; kasıttan, ağır kusurdan ya da yasanın sınırlamaya izin vermediği durumlardan doğan sorumluluğu kaldırmaz. Yaşadığın ülkenin tüketiciye tanıdığı vazgeçilemez haklar saklıdır.
+
+## 10. Sona erme
+Programı kaldırarak sözleşmeyi istediğin an bitirebilirsin. Sözleşmeye aykırı davranırsan kullanım hakkın kendiliğinden biter ve programı kaldırman gerekir. 2, 8, 9 ve 12. maddeler sona erdikten sonra da geçerlidir.
+
+## 11. Değişiklikler
+Bu sözleşmeyi değiştirebiliriz. Yeni metin, yeni sürümle birlikte gelir. Kabul etmezsen programı kaldırabilirsin.
+
+## 12. Uygulanacak hukuk
+Bu sözleşmeye, Dubai'de uygulandığı biçimiyle Birleşik Arap Emirlikleri hukuku uygulanır ve anlaşmazlıklarda Dubai mahkemeleri yetkilidir. Yaşadığın ülkenin tüketiciyi koruyan zorunlu kuralları saklıdır. Türkçe ve İngilizce metin arasında fark olursa İngilizce metin esas alınır.
+
+## 13. İletişim
+Mentoforce Information Technology L.L.C
+Office A-92, Building 117, Al Twar Fifth, Dubai, Birleşik Arap Emirlikleri
+info@mentoforce.com

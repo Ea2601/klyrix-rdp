@@ -1,0 +1,47 @@
+# Klyrix/rdp End User Agreement
+Version 1.0, 1 January 2027
+
+This agreement is between the person using Klyrix/rdp ("you") and its publisher, Mentoforce Information Technology L.L.C ("Mentoforce", "we"). By installing the program you accept this agreement. If you do not accept it, do not install the program. If you install it for an organisation, you confirm that you are authorised to accept on its behalf.
+
+## 1. Your right to use the program
+You may install the program on your own computers and on computers of the organisation you work for, and use it for personal or business purposes. There is no charge for this version. This right is personal to you and cannot be transferred. All rights in the program and in the Klyrix name and logo remain with Mentoforce.
+
+## 2. What you may not do
+You may not sell or rent the program, distribute modified copies, or remove the notices it contains. You may not reverse engineer it, except where the law expressly allows this. You may not use it for anything unlawful, or to access another person's computer, account or data without permission.
+
+## 3. Remote computers
+You may connect only to your own computers, or to computers whose owner has given permission. Licences for the computers you connect to, and for the software on them, are your responsibility.
+
+## 4. Remote connection and live broadcast
+If you give someone a connection code or a broadcast link, that person sees whatever is on your screen at that moment and, if you allow it, hears your sound. If you give them control, they use your computer as you would. You are responsible for whom you let in and for what is visible on your screen. Give the code only to people you know. The other person can record your screen, and the program cannot prevent this. If you broadcast another person's personal information, or content whose rights belong to someone else, you must obtain the necessary permission first.
+
+## 5. Data
+Your settings, saved servers and passwords are kept only on your own computer. Passwords are encrypted and tied to your Windows account. The program does not send us usage statistics.
+Remote connections and live broadcasts run directly between the two computers. Each side can therefore see the other's internet (IP) address. Only the information needed to set up the connection passes through our introduction server: the session identifier, internet addresses and approximate location. Picture, sound, keystrokes, clipboard and files do not pass through this server. The session's record on the server is deleted when the session ends.
+The program checks the internet for new versions and protection lists; when it does, those servers receive your internet address. Web pages are shown with Microsoft Edge WebView2. If malicious site protection is on, the addresses you open may be sent to Microsoft to be checked.
+
+## 6. Components owned by others
+The program contains components written by others. They come with their own licences, which are listed in the program under Settings (Ayarlar > Hakkında). Windows, Remote Desktop and WebView2 are subject to Microsoft's terms. We are not responsible for the sites you open or the extensions you add in the program.
+
+## 7. Updates
+The program downloads new versions itself and checks their signature. A file whose signature does not match is not installed. Features may change or be removed in new versions. We do not promise that the introduction server will always be available.
+
+## 8. No warranty
+The program is provided as is. To the extent the law allows, we give no warranty that it will be free of errors or interruptions, or that it is fit for a particular purpose. Keeping backups of important data is your responsibility.
+
+## 9. Limit of liability
+To the extent the law allows, Mentoforce is not liable for loss of data, loss of business or profit, security breaches or indirect damage. This section does not exclude liability for wilful misconduct or gross negligence, or any liability that the law does not allow to be limited. Rights that the consumer law of your country does not allow you to waive are not affected.
+
+## 10. Ending the agreement
+You can end this agreement at any time by removing the program. If you breach it, your right to use the program ends automatically and you must remove the program. Sections 2, 8, 9 and 12 continue to apply after the agreement ends.
+
+## 11. Changes
+We may change this agreement. A new text comes with a new version of the program. If you do not accept it, you can remove the program.
+
+## 12. Governing law
+This agreement is governed by the laws of the United Arab Emirates as applied in Dubai, and the courts of Dubai have jurisdiction over disputes. Mandatory consumer protection rules of the country where you live are not affected. If the Turkish and English texts differ, the English text prevails.
+
+## 13. Contact
+Mentoforce Information Technology L.L.C
+Office A-92, Building 117, Al Twar Fifth, Dubai, United Arab Emirates
+info@mentoforce.com
