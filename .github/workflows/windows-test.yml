@@ -1,0 +1,51 @@
+name: windows-test
+on: { push: { branches: [windows-test] } }
+permissions: { contents: write }
+jobs:
+  deneme:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - shell: bash
+        env: { T: '${{ github.token }}' }
+        run: |
+          git clone -q --depth 1 -b windows-test https://x-access-token:$T@github.com/$GITHUB_REPOSITORY.git is
+          mv is/* is/.git is/.github . ; ls
+      - shell: pwsh
+        continue-on-error: true
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
+          New-Item -ItemType Directory -Force sonuc | Out-Null; $o = @()
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Foto($ad) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\sonuc\$ad.png"); $g.Dispose(); $i.Dispose() }
+          $o += "SmartScreen sistem: " + (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer' -Name SmartScreenEnabled -ErrorAction SilentlyContinue).SmartScreenEnabled
+          Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer' -Name SmartScreenEnabled -Value Warn
+          New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' -Force | Out-Null
+          Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' -Name EnableSmartScreen -Value 1 -Type DWord
+          Set-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' -Name ShellSmartScreenLevel -Value Warn
+          $s = Get-MpComputerStatus; $o += "Defender: servis $($s.AMServiceEnabled), anlik koruma $($s.RealTimeProtectionEnabled), liste $($s.AntivirusSignatureVersion) $($s.AntivirusSignatureLastUpdated)"
+          $mp = (Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" -ErrorAction SilentlyContinue | Select-Object -Last 1).FullName; if (-not $mp) { $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
+          try { Set-MpPreference -DisableRealtimeMonitoring $false -MAPSReporting Advanced -SubmitSamplesConsent NeverSend } catch { $o += "$_" }
+          & $mp -SignatureUpdate 2>&1 | Select-Object -Last 2 | ForEach-Object { $o += "$_" }
+          $s = Get-MpComputerStatus; $o += "Liste simdi: $($s.AntivirusSignatureVersion) $($s.AntivirusSignatureLastUpdated), anlik koruma $($s.RealTimeProtectionEnabled)"
+          New-Item -ItemType Directory -Force C:\indirilen | Out-Null
+          Copy-Item yeni\YanYanaRDP.exe C:\indirilen\Klyrix-rdp-0.36.exe; Copy-Item yeni\YanYanaRDP.exe C:\indirilen\imzali.exe
+          & $mp -Scan -ScanType 3 -File C:\indirilen\Klyrix-rdp-0.36.exe -DisableRemediation 2>&1 | ForEach-Object { $o += "tarama: $_" }; $o += "tarama cikis $LASTEXITCODE"
+          $c = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=DENEME Mentoforce, O=DENEME Mentoforce, C=AE' -CertStoreLocation Cert:\LocalMachine\My
+          Export-Certificate $c -FilePath c.cer | Out-Null; Import-Certificate c.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          $o += "imza: " + (Set-AuthenticodeSignature C:\indirilen\imzali.exe $c -HashAlgorithm SHA256).Status
+          foreach ($f in 'Klyrix-rdp-0.36.exe', 'imzali.exe') { Set-Content "C:\indirilen\$f" -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nReferrerUrl=https://klyrix-rdp.com/`r`nHostUrl=https://klyrix-rdp.com/indir/$f" }
+          foreach ($f in 'Klyrix-rdp-0.36.exe', 'imzali.exe') {
+            $ad = $f -replace '\.exe$', ''
+            Start-Process explorer.exe "C:\indirilen\$f"; Start-Sleep 12; Foto "$ad-1"
+            $o += "$ad surecler: " + ((Get-Process | Where-Object { $_.Name -match 'smartscreen|Klyrix|imzali|YanYana|consent' } | ForEach-Object { $_.Name }) -join ',')
+            [System.Windows.Forms.SendKeys]::SendWait('{TAB}'); Start-Sleep 1; Foto "$ad-2"; [System.Windows.Forms.SendKeys]::SendWait('{ENTER}'); Start-Sleep 2; Foto "$ad-3"
+            Get-Process | Where-Object { $_.Name -match 'smartscreen|Klyrix|imzali|YanYana' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
+          }
+          Get-MpThreatDetection -ErrorAction SilentlyContinue | ForEach-Object { $o += "TESPIT $($_.ThreatID) $($_.Resources)" }
+          $o | Set-Content sonuc/uyari.txt -Encoding utf8
+      - if: always()
+        shell: bash
+        run: |
+          git config user.name test; git config user.email test@users.noreply.github.com
+          git checkout -q --orphan windows-test-sonuc; git rm -rqf --cached .; git add -f sonuc; git commit -qm "sonuc $GITHUB_RUN_NUMBER"; git push -qf origin windows-test-sonuc
