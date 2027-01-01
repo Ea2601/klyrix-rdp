@@ -17,6 +17,7 @@ jobs:
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
           New-Item -ItemType Directory -Force sonuc | Out-Null; $o = @()
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $ErrorActionPreference = "Continue"
           function Foto($ad) { $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object System.Drawing.Bitmap $b.Width, $b.Height; $g = [System.Drawing.Graphics]::FromImage($i); $g.CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$PWD\sonuc\$ad.png"); $g.Dispose(); $i.Dispose() }
           $o += "SmartScreen sistem: " + (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer' -Name SmartScreenEnabled -ErrorAction SilentlyContinue).SmartScreenEnabled
           Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer' -Name SmartScreenEnabled -Value Warn
@@ -32,8 +33,8 @@ jobs:
           Copy-Item yeni\YanYanaRDP.exe C:\indirilen\Klyrix-rdp-0.36.exe; Copy-Item yeni\YanYanaRDP.exe C:\indirilen\imzali.exe
           & $mp -Scan -ScanType 3 -File C:\indirilen\Klyrix-rdp-0.36.exe -DisableRemediation 2>&1 | ForEach-Object { $o += "tarama: $_" }; $o += "tarama cikis $LASTEXITCODE"
           $c = New-SelfSignedCertificate -Type CodeSigningCert -Subject 'CN=DENEME Mentoforce, O=DENEME Mentoforce, C=AE' -CertStoreLocation Cert:\LocalMachine\My
-          Export-Certificate $c -FilePath c.cer | Out-Null; Import-Certificate c.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
-          $o += "imza: " + (Set-AuthenticodeSignature C:\indirilen\imzali.exe $c -HashAlgorithm SHA256).Status
+          Export-Certificate -Cert $c -FilePath c.cer | Out-Null; Import-Certificate -FilePath c.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          $o += "imza: " + (Set-AuthenticodeSignature -FilePath C:\indirilen\imzali.exe -Certificate $c -HashAlgorithm SHA256).Status
           foreach ($f in 'Klyrix-rdp-0.36.exe', 'imzali.exe') { Set-Content "C:\indirilen\$f" -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nReferrerUrl=https://klyrix-rdp.com/`r`nHostUrl=https://klyrix-rdp.com/indir/$f" }
           foreach ($f in 'Klyrix-rdp-0.36.exe', 'imzali.exe') {
             $ad = $f -replace '\.exe$', ''
