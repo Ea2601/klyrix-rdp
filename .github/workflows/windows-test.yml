@@ -12,6 +12,10 @@ jobs:
           git clone -q --depth 1 -b windows-test https://x-access-token:$T@github.com/$GITHUB_REPOSITORY.git is
           mv is/* is/.git is/.github . ; ls
       - shell: pwsh
+        continue-on-error: true
+        run: |
+          git clone -q --depth 1 https://github.com/LABSN/sound-ci-helpers ses; cd ses; ./windows/setup_sound.ps1; Start-Service audiosrv -ErrorAction SilentlyContinue; Get-CimInstance Win32_SoundDevice | Format-Table Name,Status
+      - shell: pwsh
         run: |
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
           New-Item -ItemType Directory -Force sonuc | Out-Null
