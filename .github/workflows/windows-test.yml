@@ -1,0 +1,27 @@
+name: windows-test
+on: { push: { branches: [windows-test] } }
+permissions: { contents: write }
+jobs:
+  deneme:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - shell: bash
+        env: { T: '${{ github.token }}' }
+        run: |
+          git clone -q --depth 1 -b windows-test https://x-access-token:$T@github.com/$GITHUB_REPOSITORY.git is
+          mv is/* is/.git is/.github . ; ls
+      - shell: pwsh
+        continue-on-error: true
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
+          New-Item -ItemType Directory -Force sonuc | Out-Null
+          $d = "$env:APPDATA\YanYanaRDP"; New-Item -ItemType Directory -Force $d | Out-Null; Copy-Item ayarlar-izin.xml "$d\ayarlar.xml"
+          $p = Start-Process "$PWD\izin.exe" "$PWD\yeni\YanYanaRDP.exe" -WorkingDirectory "$PWD\sonuc" -PassThru
+          if (-not $p.WaitForExit(180000)) { "sure doldu" | Add-Content sonuc/izin.txt; $p.Kill() }
+          Copy-Item "$d\gunluk.txt" sonuc/izin-gunluk.txt
+      - if: always()
+        shell: bash
+        run: |
+          git config user.name test; git config user.email test@users.noreply.github.com
+          git checkout -q --orphan windows-test-sonuc; git rm -rqf --cached .; git add -f sonuc; git commit -qm "sonuc $GITHUB_RUN_NUMBER"; git push -qf origin windows-test-sonuc
