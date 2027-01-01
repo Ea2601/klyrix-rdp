@@ -36,14 +36,11 @@ jobs:
             if ($ad -eq 'acik') { wsl -d Ubuntu-24.04 -u root -- bash -lc "iptables -A OUTPUT -d 224.0.0.0/4 -j DROP; iptables -A INPUT -d 224.0.0.0/4 -j DROP; iptables -A INPUT -p udp --dport 5353 -j DROP" }
             $w = (wsl -d Ubuntu-24.04 -u root -- wslpath -a ($PWD.Path -replace '\\','/')).Trim()
             $s = Start-Process wsl -ArgumentList "-d Ubuntu-24.04 -u root --cd /iki -- node /iki/iki.js $w/link.txt $w/sonuc/iki-$ad.txt" -PassThru -WindowStyle Hidden
-            if ($ad -eq 'eski') { $null }
             $env:DENEME_DIR = "$PWD\sonuc"; $env:DENEME_AD = $ad; $env:DENEME_LINK = "$PWD\link.txt"; $env:DENEME_TAM = '9'; $env:DENEME_EXE = $(if ($ad -eq 'eski') { "$PWD\eski\YanYanaRDP.exe" } else { "$PWD\yeni\YanYanaRDP.exe" })
             $p = Start-Process "$PWD\calis-$ad\deneme.exe" -WorkingDirectory "$PWD\calis-$ad" -PassThru
             if (-not $p.WaitForExit(200000)) { "sure doldu" | Add-Content "sonuc/$ad.txt"; $p.Kill() }
             $null = $s.WaitForExit(20000); Get-Process deneme,msedge,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
           }
-          foreach ($ad in @('eski','yeni','acik')) { "=== iki-$ad"; Get-Content "sonuc/iki-$ad.txt" -ErrorAction SilentlyContinue } | Out-Null
-          Get-Content sonuc/iki-*.txt -ErrorAction SilentlyContinue | Out-Null
           Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error','Application Hang','.NET Runtime'} -MaxEvents 8 -ErrorAction SilentlyContinue | Format-List TimeCreated,ProviderName,Message | Out-String | Set-Content sonuc/olaylar.txt
       - if: always()
         shell: bash
