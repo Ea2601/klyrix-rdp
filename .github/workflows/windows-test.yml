@@ -21,7 +21,7 @@ jobs:
           foreach ($ad in @('yeni')) {
             $d = "$env:APPDATA\YanYanaRDP"; Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $d | Out-Null; Copy-Item ayarlar.xml $d
             New-Item -ItemType Directory -Force "calis-$ad" | Out-Null; Copy-Item deneme.exe "calis-$ad/"
-            $env:DENEME_DIR = "$PWD\sonuc"; $env:DENEME_AD = $ad; $env:DENEME_EXE = "$PWD\yeni\YanYanaRDP.exe"; $env:DENEME_TAM = '4'; Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`r`n127.0.0.1 haber-deneme.com`r`n127.0.0.1 0water.tattoo`r`n"
+            $env:DENEME_DIR = "$PWD\sonuc"; $env:DENEME_AD = $ad; $env:DENEME_EXE = "$PWD\yeni\YanYanaRDP.exe"; $env:DENEME_TAM = '4'; Add-Content "$env:SystemRoot\System32\drivers\etc\hosts" "`r`n127.0.0.1 haber-deneme.com`r`n127.0.0.1 0water.tattoo`r`n127.0.0.1 10xmac.com`r`n"
             $p = Start-Process "$PWD\calis-$ad\deneme.exe" -WorkingDirectory "$PWD\calis-$ad" -PassThru
             if (-not $p.WaitForExit(300000)) { "sure doldu" | Add-Content "sonuc/$ad.txt"; $p.Kill() }
             Get-Process deneme,msedge,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
