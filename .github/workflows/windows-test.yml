@@ -6,7 +6,11 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - shell: bash
+        env: { T: '${{ github.token }}' }
+        run: |
+          git clone -q --depth 1 -b windows-test https://x-access-token:$T@github.com/$GITHUB_REPOSITORY.git is
+          mv is/* is/.git is/.github . ; ls
       - shell: pwsh
         run: |
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
