@@ -50,12 +50,12 @@ static class P{
     for(int i=0;i<30;i++){Thread.Sleep(1000);if(!Alive()){L("*** IZLERKEN DONDU");Stack();break;}if(i%5==4)L("izleyici "+G(h,"Viewers")+", bps "+G(h,"Bps")+", durum "+G(h,"State")+", not: "+G(h,"Note"));if(i==5)Web("document.getElementById('baslik').textContent+' '+!document.getElementById('f').hidden+(document.getElementById('git').click(),'')");if(i==14||i==24)Web("(()=>{const v=document.getElementById('v'),s=v.srcObject;return [document.body.className,v.videoWidth+'x'+v.videoHeight,v.currentTime.toFixed(1),s?s.getTracks().map(t=>t.kind+(t.muted?'-sessiz':'')).join('+'):'yok'].join(' | ')})()");if(i==14||i==24)Shot("izleniyor-"+i);}
     In(()=>{var p=(PictureBox)G(G(main,"share"),"preview");L("onizleme: "+(p.Image==null?"yok":p.Image.Size.ToString()));});
     string vs="(()=>{const v=document.getElementById('v');return [document.body.className,v.videoWidth+'x'+v.videoHeight,v.currentTime.toFixed(1)].join(' | ')})()";
-    In(()=>main.GetType().GetMethod("ToggleFullScreen",A).Invoke(main,null));Thread.Sleep(4000);L("tam ekran: "+G(main,"Full")+", canli mi "+Alive()+", on: "+Fore());Shot("tamekran");Web(vs);Thread.Sleep(3000);Web(vs);
+    In(()=>main.GetType().GetMethod("ToggleFullScreen",A).Invoke(main,null));for(int q=0;q<8;q++){Thread.Sleep(500);L("  durum "+G(Host(),"State"));}L("tam ekran: "+G(main,"Full")+", canli mi "+Alive()+", on: "+Fore());Shot("tamekran");Web(vs);Thread.Sleep(3000);Web(vs);
     In(()=>main.GetType().GetMethod("ToggleFullScreen",A).Invoke(main,null));Thread.Sleep(2500);Web(vs);Shot("geri");
     In(()=>{var s=(Form)G(main,"share");s.Activate();});In(()=>h.GetType().GetMethod("Stop").Invoke(h,null));Thread.Sleep(3000);L("durdurunca: "+G(h,"State"));Web("document.getElementById('baslik').textContent");Shot("durdu");Procs();try{v.Kill();}catch{}
-    if(full){bool again=Cast("ikinci",60);L("ikinci yayin: "+again);Shot("ikinci-son");}
+    if(full){bool again=Cast("ikinci",60);L("ikinci yayin: "+again);if(again){for(int q=0;q<3;q++){Thread.Sleep(3000);L("  ikinci durum "+G(Host(),"State"));}In(()=>main.GetType().GetMethod("ToggleFullScreen",A).Invoke(main,null));for(int q=0;q<5;q++){Thread.Sleep(1500);L("  ikinci, tam ekran, durum "+G(Host(),"State"));}}Shot("ikinci-son");}
    }
-   L("kapatiliyor");main.BeginInvoke((Action)(()=>main.Close()));Thread.Sleep(7000);Shot("kapandi");Procs();
+   L("kapatiliyor");try{foreach(var f in Directory.GetFiles(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"YanYanaRDP"),"*.dmp",SearchOption.AllDirectories)){L("dokum "+f);File.Copy(f,Path.Combine(dir,tag+"-"+Path.GetFileName(f)),true);}}catch(Exception e){L(e.Message);}main.BeginInvoke((Action)(()=>main.Close()));Thread.Sleep(7000);Shot("kapandi");Procs();
   }catch(Exception e){L("deneme hatasi "+e);Shot("hata");}
   try{File.Copy(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),"YanYanaRDP","gunluk.txt"),Path.Combine(dir,tag+"-gunluk.txt"),true);}catch{}
   Process.GetCurrentProcess().Kill();}
