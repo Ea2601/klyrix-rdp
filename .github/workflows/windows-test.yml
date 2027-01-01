@@ -29,11 +29,13 @@ jobs:
           $o += Get-NetConnectionProfile | ForEach-Object { "ag: $($_.InterfaceAlias) $($_.NetworkCategory)" }
           $o += Get-NetFirewallRule -Enabled True -Direction Inbound | Where-Object { $_.DisplayName -match 'mDNS|WebView|Edge' } | ForEach-Object { "kural: $($_.DisplayName) [$($_.Profile)] $($_.Action) $(($_ | Get-NetFirewallApplicationFilter).Program)" }
           $o | Tee-Object sonuc/ortam.txt
+          # Ev modemi gibi: dışarıdan dönen paket kabul edilmez, geriye yalnız aynı ağ kalır
+          wsl -d Ubuntu-24.04 -u root -- bash -lc "iptables -A INPUT -i lo -j ACCEPT; iptables -A INPUT -p udp --sport 53 -j ACCEPT; iptables -A INPUT -p udp --sport 3478 -j ACCEPT; iptables -A INPUT -p udp -s 172.16.0.0/12 -j ACCEPT; iptables -A INPUT -p udp -j DROP; iptables -L INPUT -n | head -9" 2>&1 | Tee-Object -Append sonuc/wsl.txt
           foreach ($ad in @('eski','yeni','acik')) {
             $d = "$env:APPDATA\YanYanaRDP"; Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $d | Out-Null; Copy-Item ayarlar.xml $d
             New-Item -ItemType Directory -Force "calis-$ad" | Out-Null; Copy-Item deneme.exe "calis-$ad/"; Remove-Item link.txt -ErrorAction SilentlyContinue
             # acik: çok noktaya yayın kapalı, gizli ad çözülemez; yalnız komşu listesi kalır
-            if ($ad -eq 'acik') { wsl -d Ubuntu-24.04 -u root -- bash -lc "iptables -A OUTPUT -d 224.0.0.0/4 -j DROP; iptables -A INPUT -d 224.0.0.0/4 -j DROP; iptables -A INPUT -p udp --dport 5353 -j DROP" }
+            if ($ad -eq 'acik') { wsl -d Ubuntu-24.04 -u root -- bash -lc "iptables -A OUTPUT -d 224.0.0.0/4 -j DROP; iptables -I INPUT -d 224.0.0.0/4 -j DROP; iptables -I INPUT -p udp --dport 5353 -j DROP" }
             $w = (wsl -d Ubuntu-24.04 -u root -- wslpath -a ($PWD.Path -replace '\\','/')).Trim()
             $s = Start-Process wsl -ArgumentList "-d Ubuntu-24.04 -u root --cd /iki -- node /iki/iki.js $w/link.txt $w/sonuc/iki-$ad.txt" -PassThru -WindowStyle Hidden
             $env:DENEME_DIR = "$PWD\sonuc"; $env:DENEME_AD = $ad; $env:DENEME_LINK = "$PWD\link.txt"; $env:DENEME_TAM = '9'; $env:DENEME_EXE = $(if ($ad -eq 'eski') { "$PWD\eski\YanYanaRDP.exe" } else { "$PWD\yeni\YanYanaRDP.exe" })
