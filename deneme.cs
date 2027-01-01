@@ -11,7 +11,7 @@ static class P{
  static void Shot(string n){try{var b=Screen.PrimaryScreen.Bounds;using(var m=new Bitmap(b.Width,b.Height)){using(var g=Graphics.FromImage(m))g.CopyFromScreen(b.Location,Point.Empty,b.Size);m.Save(Path.Combine(dir,tag+"-"+n+".png"),ImageFormat.Png);}}catch(Exception e){L("goruntu alinamadi "+n+": "+e.Message);}}
  static object G(object o,string n){for(var t=o as Type??o.GetType();t!=null;t=t.BaseType){var f=t.GetField(n,A);if(f!=null)return f.GetValue(o is Type?null:o);var p=t.GetProperty(n,A);if(p!=null)return p.GetValue(o is Type?null:o,null);}throw new Exception("yok: "+n);}
  static bool Alive(){IntPtr r;return SendMessageTimeout(mh,0,IntPtr.Zero,IntPtr.Zero,2,5000,out r)!=IntPtr.Zero;}
- static bool In(Action a){var d=new ManualResetEvent(false);Exception x=null;main.BeginInvoke((Action)(()=>{try{a();}catch(Exception e){x=e;}d.Set();}));if(!d.WaitOne(8000)){L("ARAYUZ YANIT VERMEDI");return false;}if(x!=null)L("hata: "+x.Message);return x==null;}
+ static bool In(Action a){if(Thread.CurrentThread==ui){a();return true;}var d=new ManualResetEvent(false);Exception x=null;main.BeginInvoke((Action)(()=>{try{a();}catch(Exception e){x=e;}d.Set();}));if(!d.WaitOne(8000)){L("ARAYUZ YANIT VERMEDI");return false;}if(x!=null)L("hata: "+x.Message);return x==null;}
  static void Move(Point p){SetCursorPos(p.X,p.Y);Thread.Sleep(120);}
  static void Click(Point p){Move(p);mouse_event(2,0,0,0,IntPtr.Zero);Thread.Sleep(70);mouse_event(4,0,0,0,IntPtr.Zero);Thread.Sleep(250);}
  static Point Mid(Control c){var p=Point.Empty;In(()=>p=c.PointToScreen(new Point(c.Width/2,c.Height/2)));return p;}
