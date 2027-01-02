@@ -14,11 +14,14 @@ jobs:
         run: |
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
           $b = -join ((48..57)+(97..122) | Get-Random -Count 12 | ForEach-Object {[char]$_}); $b = "Kx9-$b"; net user $env:USERNAME $b | Out-Null
+          $mp = (Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" -ErrorAction SilentlyContinue | Select-Object -Last 1).FullName; if (-not $mp) { $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
+          try { Set-MpPreference -DisableRealtimeMonitoring $false -MAPSReporting Advanced -SubmitSamplesConsent NeverSend } catch { "$_" | Add-Content sonuc/savunma.txt }; & $mp -SignatureUpdate 2>&1 | Select-Object -Last 1 | Add-Content sonuc/savunma.txt; Get-MpPreference | Select-Object -ExpandProperty ExclusionPath -ErrorAction SilentlyContinue | ForEach-Object { try { Remove-MpPreference -ExclusionPath $_ } catch { } }
+          $m = Get-MpComputerStatus; "defender servis $($m.AMServiceEnabled), anlik $($m.RealTimeProtectionEnabled), davranis $($m.BehaviorMonitorEnabled), liste $($m.AntivirusSignatureVersion)" | Add-Content sonuc/savunma.txt
           Push-Location sonuc
           $p = Start-Process ..\evdeneme.exe -ArgumentList '..\yeni\YanYanaRDP.exe','..',$b -PassThru
           if (-not $p.WaitForExit(780000)) { "süre doldu" | Add-Content ek.txt; Stop-Process $p -Force }
           Pop-Location
-          try { $m = Get-MpComputerStatus; "defender etkin $($m.AntivirusEnabled), anlik $($m.RealTimeProtectionEnabled), imza $($m.AntivirusSignatureVersion)" | Add-Content sonuc/savunma.txt; Update-MpSignature -ErrorAction SilentlyContinue; & "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File "$PWD\yeni\YanYanaRDP.exe" -DisableRemediation 2>&1 | Add-Content sonuc/savunma.txt; Get-MpThreatDetection -ErrorAction SilentlyContinue | Out-String | Add-Content sonuc/savunma.txt } catch { "$_" | Add-Content sonuc/savunma.txt }
+          & $mp -Scan -ScanType 3 -File "$PWD\yeni\YanYanaRDP.exe" -DisableRemediation 2>&1 | Add-Content sonuc/savunma.txt; (Get-MpThreatDetection -ErrorAction SilentlyContinue | Out-String) | Add-Content sonuc/savunma.txt
           (query session 2>&1 | Out-String), (sc.exe query KlyrixRdpUzak 2>&1 | Out-String), (Get-ChildItem 'C:\Program Files\Klyrix rdp' -Recurse -ErrorAction SilentlyContinue | Select-Object FullName,Length | Out-String -Width 200) | Set-Content sonuc/ortam.txt -Encoding utf8
           Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error','.NET Runtime'} -MaxEvents 8 -ErrorAction SilentlyContinue | Format-List TimeCreated,ProviderName,Message | Out-String | Set-Content sonuc/olaylar.txt
       - if: always()
