@@ -1,28 +1,50 @@
+# Her dilde bütün pencereleri açar, taşan yazıyı arar, resim çeker; dil seçimi ve sağ tık adlarını dener.
 name: windows-test
 on: { push: { branches: [windows-test] } }
 permissions: { contents: write }
 jobs:
-  test:
+  deneme:
     runs-on: windows-2025
-    timeout-minutes: 20
+    timeout-minutes: 28
     steps:
       - shell: bash
+        env: { T: '${{ github.token }}' }
         run: |
-          git clone -q --depth 1 -b windows-test "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" is
+          git clone -q --depth 1 -b windows-test https://x-access-token:$T@github.com/$GITHUB_REPOSITORY.git is
           mv is/* is/.git is/.github . ; mkdir -p sonuc; ls
       - shell: pwsh
         run: |
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
-          $b = -join ((48..57)+(97..122) | Get-Random -Count 12 | ForEach-Object {[char]$_}); $b = "Kx9-$b"; net user $env:USERNAME $b | Out-Null
-          Push-Location sonuc
-          $p = Start-Process ..\evdeneme.exe -ArgumentList '..\yeni\YanYanaRDP.exe','..',$b -PassThru
-          if (-not $p.WaitForExit(780000)) { "süre doldu" | Add-Content ek.txt; Stop-Process $p -Force }
-          Pop-Location
-          (query session 2>&1 | Out-String), (sc.exe query KlyrixRdpUzak 2>&1 | Out-String), (Get-ChildItem 'C:\Program Files\Klyrix rdp' -Recurse -ErrorAction SilentlyContinue | Select-Object FullName,Length | Out-String -Width 200) | Set-Content sonuc/ortam.txt -Encoding utf8
-          Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error','.NET Runtime'} -MaxEvents 8 -ErrorAction SilentlyContinue | Format-List TimeCreated,ProviderName,Message | Out-String | Set-Content sonuc/olaylar.txt
+          $a = "$env:APPDATA\YanYanaRDP"; $exe = "$PWD\yeni\YanYanaRDP.exe"
+          function Etiket { foreach ($k in 'Software\Classes\*\shell\OrtagaKopyala','Software\Classes\Directory\shell\OrtagaKopyala','Software\Classes\Directory\Background\shell\OrtaktanYapistir') { $p = Get-Item -LiteralPath "Registry::HKEY_CURRENT_USER\$k" -ErrorAction SilentlyContinue; if ($p) { "  $k = " + $p.GetValue('MUIVerb') } } }
+          function Calistir($ad, $dil, $ayar) {
+            Get-Process YanYanaRDP -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1
+            if ($ayar -eq 'sil') { Remove-Item $a -Recurse -Force -ErrorAction SilentlyContinue } 
+            New-Item -ItemType Directory -Force $a | Out-Null; if ($ayar -eq 'eski') { Copy-Item ayarlar.xml $a }
+            if ($dil -ne $null) { [IO.File]::WriteAllText("$a\dil.txt", $dil) }
+            Start-Process $exe '--kurmadan'; Start-Sleep 9; $w = (Get-Process YanYanaRDP -ErrorAction SilentlyContinue | Select-Object -First 1)
+            "$ad : dil.txt='" + (Get-Content "$a\dil.txt" -Raw -ErrorAction SilentlyContinue) + "', acik $($w -ne $null)"; Etiket
+          }
+          $o = @("Windows dili: $((Get-UICulture).Name)")
+          $o += Calistir 'yeni kurulum (secim yok)' $null 'sil'
+          $o += Calistir 'ikinci acilis' $null 'kalsin'
+          $o += Calistir 'almanca secili' 'de' 'kalsin'
+          $o += Calistir 'arapca secili' 'ar' 'kalsin'
+          Get-Process YanYanaRDP -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1; Remove-Item $a -Recurse -Force
+          $o += Calistir 'eski kullanici (ayarlari var, secim yok)' $null 'eski'
+          Get-Content "$a\gunluk.txt" -ErrorAction SilentlyContinue | Select-Object -Last 5 | ForEach-Object { $o += "  gunluk: $_" }
+          $o += (Get-ChildItem HKCU:\Software\Classes -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.GetValue('MUIVerb') } | ForEach-Object { "  menu: $($_.Name) = $($_.GetValue('MUIVerb'))" })
+          $o | Set-Content sonuc/akis.txt -Encoding utf8; Get-Process YanYanaRDP,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force
+          Copy-Item $exe b/; $d = "$env:APPDATA\YanYanaRDP-demo"; New-Item -ItemType Directory -Force $d | Out-Null; Copy-Item demo.xml "$d\ayarlar.xml"
+          foreach ($l in 'tr','en','de','fr','es','pt','ru','ar','zh') {
+            $env:KLYRIX_DIL = $l; $env:DIL_AKIS = $(if ($l -eq 'zh') { '1' } else { '' })
+            $p = Start-Process "$PWD\b\dilbak.exe" 'YanYanaRDP.exe','..\sonuc' -WorkingDirectory "$PWD\b" -PassThru
+            if (-not $p.WaitForExit(150000)) { "sure doldu" | Add-Content "sonuc/$l.txt"; $p.Kill() }; Start-Sleep 1
+          }
+          Copy-Item b/yeniden.txt sonuc/ -ErrorAction SilentlyContinue
+          foreach ($f in Get-ChildItem sonuc/*.png) { if ($f.Name -match '^(tr|en|es|pt|fr)-' -and $f.Name -notmatch 'ayar0|ayar1|kur0|onay|uzak1|yayin1|ana|duzenle|ev-|evkur') { Remove-Item $f } }
       - if: always()
         shell: bash
         run: |
-          taskkill //F //IM msedge.exe || true; sleep 2; rm -rf sonuc/edge sonuc/edge2 sonuc/gonder.bin || true; printf "sonuc/edge*/\n" > .git/info/exclude
           git config user.name test; git config user.email test@users.noreply.github.com
-          git checkout -q --orphan windows-test-sonuc; git rm -rqf --cached .; find sonuc -maxdepth 1 -type f -print0 | xargs -0 git add -f; git commit -qm "sonuc $GITHUB_RUN_NUMBER"; git push -qf origin windows-test-sonuc
+          git checkout -q --orphan windows-test-sonuc; git rm -rqf --cached .; git add -f sonuc; git commit -qm "sonuc $GITHUB_RUN_NUMBER"; git push -qf origin windows-test-sonuc
