@@ -1,0 +1,8 @@
+const de=s=>chrome.webview.postMessage(s);let buf,say=0,w=0;const g=new MediaStreamTrackGenerator({kind:'video'}),y=g.writable.getWriter();
+chrome.webview.addEventListener('sharedbufferreceived',e=>{buf=e.getBuffer();de('tampon '+buf.byteLength)});
+chrome.webview.addEventListener('message',e=>{if(!buf)return;try{const f=new VideoFrame(buf,{format:'BGRX',codedWidth:1920,codedHeight:1080,timestamp:performance.now()*1000});say++;y.write(f).catch(()=>{})}catch(x){if(!w++)de('kare '+x)}});
+(async()=>{const a=new RTCPeerConnection(),b=new RTCPeerConnection();a.onicecandidate=e=>e.candidate&&b.addIceCandidate(e.candidate);b.onicecandidate=e=>e.candidate&&a.addIceCandidate(e.candidate);a.onconnectionstatechange=()=>de('durum '+a.connectionState);
+ const s=a.addTrack(g,new MediaStream([g]));b.ontrack=e=>{v.srcObject=new MediaStream([e.track]);v.play().catch(x=>de('oynat '+x))};const k=a.createDataChannel('k');
+ await a.setLocalDescription(await a.createOffer());await b.setRemoteDescription(a.localDescription);await b.setLocalDescription(await b.createAnswer());await a.setRemoteDescription(b.localDescription);
+ for(let i=0;i<5;i++){await new Promise(r=>setTimeout(r,2500));let o='';(await a.getStats()).forEach(x=>{if(x.type==='outbound-rtp')o+=` giden ${x.framesEncoded} ${x.frameWidth}x${x.frameHeight} ${x.framesPerSecond}fps ${x.encoderImplementation} ${x.qualityLimitationReason} ${Math.round(1000*x.totalEncodeTime/(x.framesEncoded||1))}ms`});(await b.getStats()).forEach(x=>{if(x.type==='inbound-rtp')o+=` gelen ${x.framesDecoded} ${Math.round(x.bytesReceived/1024)}KB`});de('verilen '+say+o)}
+ const c=await new Promise(r=>{const o=new OfflineAudioContext(1,1,48000);r('ok')});de('bitti '+c)})().catch(x=>de('hata '+x));
