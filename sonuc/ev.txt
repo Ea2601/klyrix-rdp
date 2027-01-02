@@ -1,6 +1,0 @@
-16:14:55 TAMAM  sihirbaz açıldı
-16:15:02 TAMAM  telefon anahtarı görünüyor
-16:15:09 TAMAM  servis kuruldu ve bağlandı
-16:15:11 sürüm 0.40
-16:17:16 TAMAM  servis kendini internetten yeniledi  [0.41 "C:\Program Files\Klyrix rdp\klyrix-uzak-0.41.exe" --ev-servis | durum.json 246 klyrix-uzak-0.41.exe 10838528]
-16:17:16 özet 9bbcb9678099d12d0d8f5029be0745e61e6dbc9c7a5c003a4811ece0a3240502

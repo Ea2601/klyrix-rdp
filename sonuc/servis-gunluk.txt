@@ -1,5 +1,0 @@
-2027-01-02 16:15:08 Servis açıldı 0.40.0.0
-2027-01-02 16:17:09 Servis güncelleniyor: klyrix-uzak-0.41.exe
-2027-01-02 16:17:10 Servis kapandı
-2027-01-02 16:17:10 Servis açıldı 0.41.0.0
-2027-01-02 16:17:14 Servis güncellendi: 0.41.0.0

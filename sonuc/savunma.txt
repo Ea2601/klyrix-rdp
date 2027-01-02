@@ -1,6 +1,0 @@
-Signature update finished.
-defender servis True, anlik True, davranis False, liste 1.469.88.0
-Scan starting...
-Scan finished.
-Scanning D:\a\klyrix-rdp\klyrix-rdp\yeni\YanYanaRDP.exe found no threats.
-
