@@ -14,7 +14,7 @@ jobs:
       - shell: pwsh
         run: |
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
-          New-Item -ItemType Directory -Force sonuc | Out-Null
+          New-Item -ItemType Directory -Force sonuc | Out-Null; $env:KLYRIX_DIL = 'tr'
           "$((Get-CimInstance Win32_OperatingSystem).Caption)" | Set-Content sonuc/ortam.txt
           $d = "$env:USERPROFILE\Downloads"; New-Item -ItemType Directory -Force $d | Out-Null; Copy-Item yeni\YanYanaRDP.exe "$d\Klyrix-rdp-0.39.exe"; Set-Content "$d\Klyrix-rdp-0.39.exe" -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3"
           $p = Start-Process "$PWD\kur.exe" "`"$PWD\sonuc`" `"$d\Klyrix-rdp-0.39.exe`" `"$PWD\eski\0.38.exe`"" -PassThru
