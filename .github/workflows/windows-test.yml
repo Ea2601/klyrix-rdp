@@ -23,6 +23,6 @@ jobs:
       - if: always()
         shell: bash
         run: |
-          rm -rf sonuc/edge sonuc/edge2 sonuc/gonder.bin
+          taskkill //F //IM msedge.exe || true; sleep 2; rm -rf sonuc/edge sonuc/edge2 sonuc/gonder.bin || true; printf "sonuc/edge*/\n" > .git/info/exclude
           git config user.name test; git config user.email test@users.noreply.github.com
-          git checkout -q --orphan windows-test-sonuc; git rm -rqf --cached .; git add -f sonuc; git commit -qm "sonuc $GITHUB_RUN_NUMBER"; git push -qf origin windows-test-sonuc
+          git checkout -q --orphan windows-test-sonuc; git rm -rqf --cached .; find sonuc -maxdepth 1 -type f -print0 | xargs -0 git add -f; git commit -qm "sonuc $GITHUB_RUN_NUMBER"; git push -qf origin windows-test-sonuc
