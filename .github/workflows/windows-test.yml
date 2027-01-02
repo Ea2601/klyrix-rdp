@@ -18,7 +18,7 @@ jobs:
           try { Set-MpPreference -DisableRealtimeMonitoring $false -MAPSReporting Advanced -SubmitSamplesConsent NeverSend } catch { "$_" | Add-Content sonuc/savunma.txt }; & $mp -SignatureUpdate 2>&1 | Select-Object -Last 1 | Add-Content sonuc/savunma.txt; Get-MpPreference | Select-Object -ExpandProperty ExclusionPath -ErrorAction SilentlyContinue | ForEach-Object { try { Remove-MpPreference -ExclusionPath $_ } catch { } }
           $m = Get-MpComputerStatus; "defender servis $($m.AMServiceEnabled), anlik $($m.RealTimeProtectionEnabled), davranis $($m.BehaviorMonitorEnabled), liste $($m.AntivirusSignatureVersion)" | Add-Content sonuc/savunma.txt
           Push-Location sonuc
-          $p = Start-Process ..\evdeneme.exe -ArgumentList '..\yeni\YanYanaRDP.exe','..',$b -PassThru
+          $p = Start-Process ..\evdeneme.exe -ArgumentList '..\yeni\YanYanaRDP.exe','..',$b,'gercek' -PassThru
           if (-not $p.WaitForExit(780000)) { "süre doldu" | Add-Content ek.txt; Stop-Process $p -Force }
           Pop-Location
           & $mp -Scan -ScanType 3 -File "$PWD\yeni\YanYanaRDP.exe" -DisableRemediation 2>&1 | Add-Content sonuc/savunma.txt; (Get-MpThreatDetection -ErrorAction SilentlyContinue | Out-String) | Add-Content sonuc/savunma.txt
