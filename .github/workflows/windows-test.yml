@@ -15,7 +15,7 @@ jobs:
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
           $b = -join ((48..57)+(97..122) | Get-Random -Count 12 | ForEach-Object {[char]$_}); $b = "Kx9-$b"; net user $env:USERNAME $b | Out-Null
           Push-Location sonuc
-          $p = Start-Process ..\evdeneme.exe -ArgumentList '..\yeni\YanYanaRDP.exe','..\sayfa',$b -PassThru
+          $p = Start-Process ..\evdeneme.exe -ArgumentList '..\yeni\YanYanaRDP.exe','..',$b -PassThru
           if (-not $p.WaitForExit(780000)) { "süre doldu" | Add-Content ek.txt; Stop-Process $p -Force }
           Pop-Location
           (query session 2>&1 | Out-String), (sc.exe query KlyrixRdpUzak 2>&1 | Out-String), (Get-ChildItem 'C:\Program Files\Klyrix rdp' -Recurse -ErrorAction SilentlyContinue | Select-Object FullName,Length | Out-String -Width 200) | Set-Content sonuc/ortam.txt -Encoding utf8
