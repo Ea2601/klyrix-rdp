@@ -13,23 +13,16 @@ jobs:
       - shell: pwsh
         run: |
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { "$_" }
-          $o = @(); $o += (whoami); $o += (query session 2>&1 | Out-String); $o += "bu oturum: $((Get-Process -Id $PID).SessionId)"; $o += (Get-CimInstance Win32_VideoController | ForEach-Object { $_.Name }) ; $o += (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon' | Select-Object DefaultUserName,AutoAdminLogon,LastUsedUsername | Out-String)
-          $b = -join ((48..57)+(65..90)+(97..122) | Get-Random -Count 12 | ForEach-Object {[char]$_}); $b = "Kx9-$b"; net user $env:USERNAME $b | Out-Null
-          New-Item -ItemType Directory -Force C:\Olcum | Out-Null; Copy-Item olc\* C:\Olcum -Recurse -Force; icacls C:\Olcum /grant '*S-1-5-19:(OI)(CI)F' | Out-Null
-          New-Item -ItemType Directory -Force C:\Olcum\sonuc | Out-Null
-          $o += (sc.exe create KlyrixOlcum binPath= "C:\Olcum\olcum.exe" start= demand 2>&1 | Out-String); $o += (sc.exe start KlyrixOlcum 2>&1 | Out-String)
-          for ($i=0; $i -lt 260; $i++) { Start-Sleep 1; if ((Get-Content C:\Olcum\sonuc\servis.txt -ErrorAction SilentlyContinue | Out-String) -match 'bitti') { break } }
-          $s = (Get-Process -Id $PID).SessionId
-          "kilitle" | Set-Content "C:\Olcum\emir$s.txt"; Start-Sleep 10; "yaz $b" | Set-Content "C:\Olcum\emir$s.txt"; Start-Sleep 12
-          $o += "kilitten sonra: " + (Get-Process LogonUI -ErrorAction SilentlyContinue | Out-String)
-          $o += (tsdiscon $s 2>&1 | Out-String); Start-Sleep 14; $o += (query session 2>&1 | Out-String)
-          $c = (Get-ChildItem C:\Olcum\sonuc\ajan*.txt | ForEach-Object { [int]($_.BaseName -replace 'ajan','') } | Where-Object { $_ -ne $s } | Select-Object -First 1); "konsol ajanı $c"
-          if ($c) { "yaz $b" | Set-Content "C:\Olcum\emir$c.txt"; Start-Sleep 15 }
-          $o += (query session 2>&1 | Out-String); $o | Set-Content sonuc/ortam.txt -Encoding utf8
-          Copy-Item C:\Olcum\sonuc\* sonuc/ -ErrorAction SilentlyContinue
+          $b = -join ((48..57)+(97..122) | Get-Random -Count 12 | ForEach-Object {[char]$_}); $b = "Kx9-$b"; net user $env:USERNAME $b | Out-Null
+          Push-Location sonuc
+          $p = Start-Process ..\evdeneme.exe -ArgumentList '..\yeni\YanYanaRDP.exe','..\sayfa',$b -PassThru
+          if (-not $p.WaitForExit(780000)) { "süre doldu" | Add-Content ek.txt; Stop-Process $p -Force }
+          Pop-Location
+          (query session 2>&1 | Out-String), (sc.exe query KlyrixRdpUzak 2>&1 | Out-String), (Get-ChildItem 'C:\Program Files\Klyrix rdp' -Recurse -ErrorAction SilentlyContinue | Select-Object FullName,Length | Out-String -Width 200) | Set-Content sonuc/ortam.txt -Encoding utf8
           Get-WinEvent -FilterHashtable @{LogName='Application'; ProviderName='Application Error','.NET Runtime'} -MaxEvents 8 -ErrorAction SilentlyContinue | Format-List TimeCreated,ProviderName,Message | Out-String | Set-Content sonuc/olaylar.txt
       - if: always()
         shell: bash
         run: |
+          rm -rf sonuc/edge sonuc/edge2 sonuc/gonder.bin
           git config user.name test; git config user.email test@users.noreply.github.com
           git checkout -q --orphan windows-test-sonuc; git rm -rqf --cached .; git add -f sonuc; git commit -qm "sonuc $GITHUB_RUN_NUMBER"; git push -qf origin windows-test-sonuc
